@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>杨皓然是帅比</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fce4ec, #e8f5e9);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            padding: 30px 20px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #d81b60;
+            margin-bottom: 5px;
+            word-break: break-word;
+        }
+
+        .subtitle {
+            color: #888;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto 20px;
+            max-width: 100%;
+            height: auto;
+            background: #fffef9;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        .upload-area {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-upload {
+            background: #fff;
+            border: 2px dashed #ccc;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            color: #666;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-upload:hover {
+            border-color: #d81b60;
+            color: #d81b60;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 10px 0 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.3rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .btn-flower {
+            background: #ffb7c5;
+            color: #b71c1c;
+        }
+
+        .btn-flower:hover {
+            background: #ff8da1;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(255, 105, 135, 0.4);
+        }
+
+        .btn-kiss {
+            background: #ffccbc;
+            color: #bf360c;
+        }
+
+        .btn-kiss:hover {
+            background: #ffab91;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(255, 112, 67, 0.4);
+        }
+
+        .feedback {
+            font-size: 1.5rem;
+            min-height: 2.5em;
+            margin-top: 10px;
+            color: #d81b60;
+            font-weight: bold;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .note {
+            margin-top: 25px;
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+
+        @media (max-width: 400px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            .btn {
+                padding: 12px 22px;
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔥杨皓然是帅比🔥</h1>
+        <div class="subtitle">一个传说中帅到掉渣的男人</div>
+
+        <canvas id="stickmanCanvas" width="300" height="350"></canvas>
+
+        <div class="upload-area">
+            <label class="btn-upload" for="headUpload">📷 点击换头</label>
+            <input type="file" id="headUpload" accept="image/*">
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-flower" id="flowerBtn">💐 送鲜花</button>
+            <button class="btn btn-kiss" id="kissBtn">😘 亲吻</button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+        <div class="note">—— 所有看到的人都会爱上他 ——</div>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('stickmanCanvas');
+            const ctx = canvas.getContext('2d');
+            const fileInput = document.getElementById('headUpload');
+            const flowerBtn = document.getElementById('flowerBtn');
+            const kissBtn = document.getElementById('kissBtn');
+            const feedbackDiv = document.getElementById('feedback');
+
+            // 默认头像（可爱的笑脸占位图）
+            const defaultHeadImage = new Image();
+            defaultHeadImage.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="%23FFD93D" stroke="%23F0A500" stroke-width="4"/><circle cx="35" cy="40" r="6" fill="%23333"/><circle cx="65" cy="40" r="6" fill="%23333"/><path d="M 35 65 Q 50 80 65 65" stroke="%23333" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
+
+            let currentHeadImg = defaultHeadImage;
+            let animationType = null; // 'flower' | 'kiss' | null
+            let animationStartTime = 0;
+            const animationDuration = 1800; // 动画持续1.8秒
+            let animationFrameId = null;
+
+            // 画布及身体关键点坐标（经典线条火柴人）
+            const CANVAS_W = 300;
+            const CANVAS_H = 350;
+            const HEAD_RADIUS = 40;
+            const HEAD_CENTER_X = 150;
+            const HEAD_CENTER_Y = 80;
+            const NECK_Y = HEAD_CENTER_Y + HEAD_RADIUS;
+            const BODY_END_Y = 200;
+            const ARM_Y = 150;
+            const LEG_START_Y = BODY_END_Y;
+            const LEG_END_Y = 275;
+
+            // 线条样式
+            const LINE_WIDTH = 6;
+            const LINE_COLOR = '#4a4a4a';
+            const LINE_CAP = 'round';
+
+            // 处理头像上传
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const img = new Image();
+                    img.onload = function() {
+                        currentHeadImg = img;
+                        animationType = null;
+                        drawStickman();
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // ---------- 缓动函数，让动画丝滑 ----------
+            function easeOutBack(t) {
+                const c1 = 1.70158;
+                const c3 = c1 + 1;
+                return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+            }
+
+            function easeOutElastic(t) {
+                if (t === 0 || t === 1) return t;
+                return Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * (2 * Math.PI) / 3) + 1;
+            }
+
+            function easeInOutCubic(t) {
+                return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            }
+
+            // 主绘制函数（使用时间戳驱动动画）
+            function drawStickman(timestamp = 0) {
+                ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+
+                // 计算动画进度（0~1），并应用缓动
+                let rawProgress = 0;
+                if (animationType && animationStartTime) {
+                    rawProgress = Math.min((timestamp - animationStartTime) / animationDuration, 1);
+                }
+                // 鲜花用弹性缓动，亲吻用回弹缓动
+                let progress = rawProgress;
+                if (animationType === 'flower') {
+                    progress = easeOutElastic(rawProgress);
+                } else if (animationType === 'kiss') {
+                    progress = easeOutBack(rawProgress);
+                }
+
+                // ---------- 默认手臂角度 ----------
+                let leftArmAngle = 2.4;   // 自然下垂偏内
+                let rightArmAngle = -2.4;
+                const armLength = 55;
+
+                // 根据动画类型和进度修改手臂角度
+                if (animationType === 'flower') {
+                    // 送鲜花：右手从自然下垂举到斜上方，左手自然外展
+                    const fromAngle = 2.4;
+                    const toAngle = -0.7;
+                    rightArmAngle = fromAngle + (toAngle - fromAngle) * progress;
+                    leftArmAngle = 2.8;
+                } else if (animationType === 'kiss') {
+                    // 亲吻：双手从自然状态向两侧张开，模拟拥抱
+                    const leftFrom = 2.4;
+                    const leftTo = 3.0;
+                    const rightFrom = -2.4;
+                    const rightTo = -3.0;
+                    leftArmAngle = leftFrom + (leftTo - leftFrom) * progress;
+                    rightArmAngle = rightFrom + (rightTo - rightFrom) * progress;
+                }
+
+                // 计算手部坐标
+                const leftHandX = HEAD_CENTER_X + Math.cos(leftArmAngle) * armLength;
+                const leftHandY = ARM_Y + Math.sin(leftArmAngle) * armLength;
+                const rightHandX = HEAD_CENTER_X + Math.cos(rightArmAngle) * armLength;
+                const rightHandY = ARM_Y + Math.sin(rightArmAngle) * armLength;
+
+                // ---------- 绘制身体和四肢 ----------
+                ctx.save();
+                ctx.strokeStyle = LINE_COLOR;
+                ctx.lineWidth = LINE_WIDTH;
+                ctx.lineCap = LINE_CAP;
+
+                // 脖子
+                ctx.beginPath();
+                ctx.moveTo(HEAD_CENTER_X, NECK_Y);
+                ctx.lineTo(HEAD_CENTER_X, BODY_END_Y);
+                ctx.stroke();
+
+                // 腿
+                ctx.beginPath();
+                ctx.moveTo(HEAD_CENTER_X, LEG_START_Y);
+                ctx.lineTo(HEAD_CENTER_X - 35, LEG_END_Y);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(HEAD_CENTER_X, LEG_START_Y);
+                ctx.lineTo(HEAD_CENTER_X + 35, LEG_END_Y);
+                ctx.stroke();
+
+                // 手臂
+                ctx.beginPath();
+                ctx.moveTo(HEAD_CENTER_X, ARM_Y);
+                ctx.lineTo(leftHandX, leftHandY);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(HEAD_CENTER_X, ARM_Y);
+                ctx.lineTo(rightHandX, rightHandY);
+                ctx.stroke();
+
+                ctx.restore();
+
+                // ---------- 画手掌（小圆点，更生动） ----------
+                function drawHand(x, y) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, 5, 0, Math.PI * 2);
+                    ctx.fillStyle = LINE_COLOR;
+                    ctx.fill();
+                }
+                drawHand(leftHandX, leftHandY);
+                drawHand(rightHandX, rightHandY);
+
+                // ---------- 动画特效 ----------
+                if (animationType === 'kiss' && rawProgress > 0) {
+                    // 飘浮爱心（用透明度表现渐隐）
+                    const heartAlpha = 1 - rawProgress * 0.8;
+                    drawHeart(rightHandX + 12, rightHandY - 18, 14, '#f44336', heartAlpha);
+                    drawHeart(leftHandX - 15, leftHandY - 22, 11, '#e91e63', heartAlpha * 0.9);
+                }
+                if (animationType === 'flower' && rawProgress > 0) {
+                    drawFlower(rightHandX + 4, rightHandY - 12, 14);
+                }
+
+                // ---------- 画头部（圆形裁剪） ----------
+                ctx.save();
+                // 亲吻时头微微后仰（Y轴偏移）
+                let headOffsetY = 0;
+                if (animationType === 'kiss') {
+                    headOffsetY = -8 * Math.sin(rawProgress * Math.PI);
+                }
+                const headY = HEAD_CENTER_Y + headOffsetY;
+
+                ctx.beginPath();
+                ctx.arc(HEAD_CENTER_X, headY, HEAD_RADIUS, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+
+                if (currentHeadImg && currentHeadImg.complete && currentHeadImg.naturalWidth > 0) {
+                    const imgW = currentHeadImg.width;
+                    const imgH = currentHeadImg.height;
+                    const scale = Math.max((HEAD_RADIUS * 2) / imgW, (HEAD_RADIUS * 2) / imgH);
+                    const dw = imgW * scale;
+                    const dh = imgH * scale;
+                    const dx = HEAD_CENTER_X - dw / 2;
+                    const dy = headY - dh / 2;
+                    ctx.drawImage(currentHeadImg, dx, dy, dw, dh);
+                } else {
+                    // 默认圆形背景
+                    ctx.fillStyle = '#FFD93D';
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                // 头部描边
+                ctx.beginPath();
+                ctx.arc(HEAD_CENTER_X, headY, HEAD_RADIUS, 0, Math.PI * 2);
+                ctx.strokeStyle = '#F0A500';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+
+                // 动画循环控制
+                if (animationType && rawProgress < 1) {
+                    animationFrameId = requestAnimationFrame(drawStickman);
+                } else if (animationType && rawProgress >= 1) {
+                    animationType = null;
+                    animationFrameId = null;
+                    drawStickman(); // 回到默认姿势
+                }
+            }
+
+            // 绘制爱心（支持透明度）
+            function drawHeart(x, y, size, color, alpha = 1) {
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                const s = size / 2;
+                ctx.moveTo(x, y + s * 0.3);
+                ctx.bezierCurveTo(x, y, x - s, y, x - s, y + s * 0.6);
+                ctx.bezierCurveTo(x - s, y + s * 1.2, x, y + s * 1.6, x, y + s * 2);
+                ctx.bezierCurveTo(x, y + s * 1.6, x + s, y + s * 1.2, x + s, y + s * 0.6);
+                ctx.bezierCurveTo(x + s, y, x, y, x, y + s * 0.3);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 绘制小花
+            function drawFlower(x, y, size) {
+                ctx.save();
+                ctx.translate(x, y);
+                const petalSize = size * 0.5;
+                for (let i = 0; i < 5; i++) {
+                    const angle = (i / 5) * Math.PI * 2;
+                    const px = Math.cos(angle) * petalSize * 0.6;
+                    const py = Math.sin(angle) * petalSize * 0.6;
+                    ctx.fillStyle = '#ff4081';
+                    ctx.beginPath();
+                    ctx.arc(px, py, petalSize * 0.4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = '#ffeb3b';
+                ctx.beginPath();
+                ctx.arc(0, 0, petalSize * 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 初始化绘制
+            defaultHeadImage.onload = function() {
+                drawStickman();
+            };
+            if (defaultHeadImage.complete) {
+                drawStickman();
+            }
+
+            // ---------- 按钮交互 ----------
+            flowerBtn.addEventListener('click', function() {
+                if (animationFrameId) cancelAnimationFrame(animationFrameId);
+                animationType = 'flower';
+                animationStartTime = performance.now();
+                animationFrameId = requestAnimationFrame(drawStickman);
+
+                const messages = [
+                    "🌹 杨皓然收到了你的鲜花，他对你微微一笑，帅值+100！",
+                    "💐 鲜花已送达！杨皓然表示：你很有品味。",
+                    "🌸 因为你的鲜花，杨皓然又变帅了一点！",
+                    "🌺 杨皓然收下鲜花，并对你眨了眨眼。",
+                    "🌷 啊！这束花让杨皓然的帅气更加闪耀了！"
+                ];
+                feedbackDiv.textContent = messages[Math.floor(Math.random() * messages.length)];
+            });
+
+            kissBtn.addEventListener('click', function() {
+                if (animationFrameId) cancelAnimationFrame(animationFrameId);
+                animationType = 'kiss';
+                animationStartTime = performance.now();
+                animationFrameId = requestAnimationFrame(drawStickman);
+
+                const messages = [
+                    "😘 啊啊啊！杨皓然脸红了，但依旧帅气逼人！",
+                    "💋 一个吻让杨皓然心跳加速，不过他稳住了。",
+                    "💖 天哪！杨皓然被亲了，但他表示很受用。",
+                    "💗 亲吻成功！杨皓然的帅气值突破天际！",
+                    "💞 杨皓然：这个吻，我记下了。（嘴角上扬）"
+                ];
+                feedbackDiv.textContent = messages[Math.floor(Math.random() * messages.length)];
+            });
+
+        })();
+    </script>
+</body>
+</html>
